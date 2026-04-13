@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Love Letter For You</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #f0ebe0;
+      font-family: 'Caveat', cursive;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 64px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .header-title {
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+    }
+
+    .envelope-wrap {
+      margin: 18px auto;
+      display: block;
+    }
+
+    .header-subtitle {
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+    }
+
+    /* ── COUNTDOWN ── */
+    .countdown-section {
+      margin-top: 36px;
+      text-align: center;
+    }
+
+    .countdown-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .countdown-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(56px, 14vw, 80px);
+    }
+
+    .countdown-num {
+      font-size: clamp(2.8rem, 9vw, 4.8rem);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .countdown-label {
+      font-size: clamp(0.75rem, 2.5vw, 1rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #666;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .countdown-sep {
+      font-size: clamp(2rem, 7vw, 3.6rem);
+      font-weight: 700;
+      color: #999;
+      line-height: 1;
+      padding-top: 2px;
+      align-self: flex-start;
+    }
+
+    .countdown-arrived {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    /* ── DIVIDER ── */
+    .divider-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 36px auto 36px;
+    }
+
+    /* ── PASSWORD GATE ── */
+    .gate-section {
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .gate-heading {
+      font-size: clamp(1.2rem, 4vw, 1.4rem);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .gate-sub {
+      font-size: clamp(1rem, 3.2vw, 1.15rem);
+      color: #777;
+      margin-bottom: 28px;
+    }
+
+    .dots-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid #1a1a1a;
+      background: transparent;
+      transition: background 0.15s ease;
+    }
+
+    .dot.filled {
+      background: #1a1a1a;
+    }
+
+    .gate-error {
+      font-size: 1.05rem;
+      color: #c0392b;
+      min-height: 1.4em;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .numpad-key {
+      width: 64px;
+      height: 56px;
+      border: 2px solid #1a1a1a;
+      border-radius: 10px;
+      background: transparent;
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .numpad-key:hover {
+      background: rgba(26, 26, 26, 0.07);
+    }
+
+    .numpad-key:active {
+      transform: scale(0.94);
+    }
+
+    .numpad-key.empty {
+      border: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* gate locked state — before countdown ends */
+    .gate-section.gate-locked .numpad-key:not(.empty) {
+      opacity: 0.28;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .gate-section.gate-locked .dots-row {
+      opacity: 0.28;
+    }
+
+    .gate-locked-hint {
+      font-size: clamp(0.95rem, 3vw, 1.05rem);
+      color: #999;
+      margin-bottom: 20px;
+      min-height: 1.4em;
+    }
+
+    /* shake animation */
+    @keyframes shake {
+      0%   { transform: translateX(0); }
+      20%  { transform: translateX(8px); }
+      45%  { transform: translateX(-8px); }
+      70%  { transform: translateX(5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .shake {
+      animation: shake 0.24s ease forwards;
+    }
+
+    /* ── LETTER SECTION ── */
+    .letter-section {
+      display: none;
+      opacity: 0;
+      width: 100%;
+      max-width: 520px;
+      text-align: left;
+    }
+
+    .letter-section.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .letter-section.fade-in {
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .letter-greeting {
+      font-size: clamp(1.1rem, 3.5vw, 1.3rem);
+      font-style: italic;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .letter-body {
+      font-size: clamp(1rem, 3vw, 1.1rem);
+      line-height: 1.85;
+      color: #2a2a2a;
+    }
+
+    .letter-body p {
+      margin-bottom: 18px;
+    }
+
+    .letter-signoff {
+      text-align: right;
+      font-size: clamp(1rem, 3vw, 1.1rem);
+      font-weight: 700;
+      color: #2a2a2a;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-title">A LOVE LETTER</div>
+
+    <svg class="envelope-wrap" width="180" height="120" viewBox="0 0 180 120"
+         fill="none" stroke="#1a1a1a" stroke-width="3"
+         stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+      <!-- Envelope body -->
+      <path d="M14,22 Q14,22 14,101 Q14,101 166,101 Q166,101 166,22 Q166,22 14,22 Z" />
+      <!-- Flap V-shape -->
+      <polyline points="14,22 90,68 166,22" />
+      <!-- Bottom-left crease -->
+      <line x1="14" y1="101" x2="68" y2="62" />
+      <!-- Bottom-right crease -->
+      <line x1="166" y1="101" x2="112" y2="62" />
+    </svg>
+
+    <div class="header-subtitle">FOR YOU</div>
+  </header>
+
+  <!-- COUNTDOWN -->
+  <section class="countdown-section" aria-label="Countdown timer">
+    <div id="countdown-display" class="countdown-row">
+      <div class="countdown-block">
+        <span class="countdown-num" id="cd-days">00</span>
+        <span class="countdown-label">Days</span>
+      </div>
+      <span class="countdown-sep">:</span>
+      <div class="countdown-block">
+        <span class="countdown-num" id="cd-hours">00</span>
+        <span class="countdown-label">Hours</span>
+      </div>
+      <span class="countdown-sep">:</span>
+      <div class="countdown-block">
+        <span class="countdown-num" id="cd-mins">00</span>
+        <span class="countdown-label">Mins</span>
+      </div>
+      <span class="countdown-sep">:</span>
+      <div class="countdown-block">
+        <span class="countdown-num" id="cd-secs">00</span>
+        <span class="countdown-label">Secs</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SQUIGGLY DIVIDER -->
+  <div class="divider-wrap" aria-hidden="true">
+    <svg width="100%" height="20" viewBox="0 0 520 20" preserveAspectRatio="none"
+         fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round">
+      <path d="
+        M0,10
+        C20,2 40,18 60,10
+        C80,2 100,18 120,10
+        C140,2 160,18 180,10
+        C200,2 220,18 240,10
+        C260,2 280,18 300,10
+        C320,2 340,18 360,10
+        C380,2 400,18 420,10
+        C440,2 460,18 480,10
+        C500,2 510,18 520,10
+      "/>
+    </svg>
+  </div>
+
+  <!-- PASSWORD GATE -->
+  <section class="gate-section gate-locked" id="gate-section">
+    <div class="gate-heading">A message is waiting for you</div>
+    <div class="gate-sub" id="gate-sub">wait for the moment to arrive ♡</div>
+
+    <div class="dots-row" id="dots-row">
+      <div class="dot" id="dot-0"></div>
+      <div class="dot" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+      <div class="dot" id="dot-3"></div>
+    </div>
+
+    <div class="gate-error" id="gate-error" aria-live="polite"></div>
+
+    <div class="numpad" role="group" aria-label="Number pad">
+      <button class="numpad-key" data-val="1">1</button>
+      <button class="numpad-key" data-val="2">2</button>
+      <button class="numpad-key" data-val="3">3</button>
+      <button class="numpad-key" data-val="4">4</button>
+      <button class="numpad-key" data-val="5">5</button>
+      <button class="numpad-key" data-val="6">6</button>
+      <button class="numpad-key" data-val="7">7</button>
+      <button class="numpad-key" data-val="8">8</button>
+      <button class="numpad-key" data-val="9">9</button>
+      <button class="numpad-key empty" aria-hidden="true"></button>
+      <button class="numpad-key" data-val="0">0</button>
+      <button class="numpad-key" id="backspace-key" aria-label="Backspace">⌫</button>
+    </div>
+  </section>
+
+  <!-- LETTER SECTION -->
+  <section class="letter-section" id="letter-section" aria-label="Love letter">
+    <div class="letter-greeting">Dear my precious Mrs. Hunns,</div>
+
+    <div class="letter-body">
+      <p>Thank you for the most beautiful 18 months of my life. You are indeed my gift
+      from the Lord, "She is worth far more than rubies" (Proverbs 31:10), and every
+      day with you reminds me just how true that is. I did not deserve you, yet He gave
+      you to me anyway, and for that, I will spend a lifetime being grateful.</p>
+
+      <p>In every late-night conversation, in every laugh we shared and every hand you
+      held out to steady me, I found home.</p>
+
+      <p>You are the grace that makes the mundane days feel like a gift. You are the
+      light that finds me even in my darkest corners. I have watched you love deeply,
+      give generously, and carry beauty in everything you do — and it still takes my
+      breath away every single time.</p>
+
+      <p>18 months is just the beginning of all that I want to share with you. I don't
+      know what every season ahead will look like, but I know I want to face every
+      single one with you by my side. Through all of it, I choose you — gladly,
+      completely, and with everything I am.</p>
+
+      <p>Thank you for saying yes to this story with me. Thank you for being mine.</p>
+    </div>
+
+    <div class="letter-signoff">
+      Forever yours,<br>Mr Hunns
+    </div>
+  </section>
+
+  <script>
+    /* ── COUNTDOWN ── */
+    const TARGET = new Date('2026-04-14T00:00:00+08:00');
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    let timerDone = false;
+
+    function unlockGate() {
+      if (timerDone) return;
+      timerDone = true;
+      document.getElementById('gate-section').classList.remove('gate-locked');
+      document.getElementById('gate-sub').textContent = 'enter the secret code to open it ♡';
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = TARGET.getTime() - now;
+
+      if (diff <= 0) {
+        const display = document.getElementById('countdown-display');
+        display.innerHTML = '<span class="countdown-arrived">The day has arrived! ♡</span>';
+        unlockGate();
+        return;
+      }
+
+      const totalSecs = Math.floor(diff / 1000);
+      const days  = Math.floor(totalSecs / 86400);
+      const hours = Math.floor((totalSecs % 86400) / 3600);
+      const mins  = Math.floor((totalSecs % 3600) / 60);
+      const secs  = totalSecs % 60;
+
+      document.getElementById('cd-days').textContent  = pad(days);
+      document.getElementById('cd-hours').textContent = pad(hours);
+      document.getElementById('cd-mins').textContent  = pad(mins);
+      document.getElementById('cd-secs').textContent  = pad(secs);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /* ── PASSWORD GATE ── */
+    const CORRECT = '1410';
+    let entered = '';
+    let locked = false;
+
+    const dots      = [0, 1, 2, 3].map(i => document.getElementById('dot-' + i));
+    const errorEl   = document.getElementById('gate-error');
+    const dotsRow   = document.getElementById('dots-row');
+    const gateEl    = document.getElementById('gate-section');
+    const letterEl  = document.getElementById('letter-section');
+
+    function renderDots() {
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('filled', i < entered.length);
+      });
+    }
+
+    function clearError() {
+      errorEl.textContent = '';
+    }
+
+    function showError() {
+      errorEl.textContent = 'try again, my love ♡';
+    }
+
+    function shakeAndReset() {
+      dotsRow.classList.remove('shake');
+      // force reflow so animation restarts
+      void dotsRow.offsetWidth;
+      dotsRow.classList.add('shake');
+      showError();
+      setTimeout(() => {
+        entered = '';
+        renderDots();
+        locked = false;
+      }, 400);
+    }
+
+    function revealLetter() {
+      gateEl.style.display = 'none';
+      letterEl.classList.add('visible');
+      // tiny delay so display:block has time to apply before animation
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          letterEl.classList.add('fade-in');
+        });
+      });
+    }
+
+    function handleDigit(val) {
+      if (!timerDone || locked) return;
+      clearError();
+
+      if (val === 'backspace') {
+        if (entered.length > 0) {
+          entered = entered.slice(0, -1);
+          renderDots();
+        }
+        return;
+      }
+
+      if (entered.length >= 4) return;
+      entered += val;
+      renderDots();
+
+      if (entered.length === 4) {
+        locked = true;
+        setTimeout(() => {
+          if (entered === CORRECT) {
+            revealLetter();
+          } else {
+            shakeAndReset();
+          }
+        }, 200);
+      }
+    }
+
+    // Attach numpad listeners
+    document.querySelectorAll('.numpad-key[data-val]').forEach(btn => {
+      btn.addEventListener('click', () => handleDigit(btn.dataset.val));
+    });
+
+    document.getElementById('backspace-key').addEventListener('click', () => {
+      handleDigit('backspace');
+    });
+
+    // Also support physical keyboard (digits + backspace)
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') {
+        handleDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        handleDigit('backspace');
+      }
+    });
+  </script>
+</body>
+</html>
